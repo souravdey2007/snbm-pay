@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPI Payment</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #111827;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .merchant { font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.04em; }
+    h1 { margin: 4px 0 16px; font-size: 20px; }
+    .meta {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .meta-label { font-size: 12px; color: #6b7280; }
+    .meta-value { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .amount-box { text-align: right; }
+    .amount { font-size: 22px; font-weight: 700; color: #047857; }
+    .qr-wrap {
+      text-align: center;
+      padding: 14px;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      background: #fafafa;
+    }
+    .qr-wrap img { width: 210px; height: 210px; display: block; margin: 0 auto 8px; }
+    .qr-hint { font-size: 12px; color: #4b5563; }
+    .btn-list { display: flex; flex-direction: column; gap: 10px; }
+    .pay-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      color: #ffffff;
+      transition: opacity 0.15s ease;
+    }
+    .pay-btn:hover { opacity: 0.92; }
+    .btn-gpay { background: #1a73e8; }
+    .btn-phonepe { background: #5f259f; }
+    .btn-paytm { background: #00baf2; color: #06283d; }
+    .btn-generic { background: #111827; }
+    .vpa-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="merchant">UPI Payment</div>
+    <h1 id="shopName">Satyanarayan Bani Mill</h1>
+
+    <div class="meta">
+      <div>
+        <div class="meta-label">Bill / Reference</div>
+        <div class="meta-value" id="billText">General Payment</div>
+      </div>
+      <div class="amount-box">
+        <div class="meta-label">Amount</div>
+        <div class="amount" id="amountText">Enter on App</div>
+      </div>
+    </div>
+
+    <div class="qr-wrap">
+      <img id="qrImg" alt="UPI QR Code" />
+      <div class="qr-hint">Scan with any UPI app or tap a button below</div>
+    </div>
+
+    <div class="btn-list">
+      <a class="pay-btn btn-gpay" id="btnGpay" href="#">Pay with Google Pay</a>
+      <a class="pay-btn btn-phonepe" id="btnPhonepe" href="#">Pay with PhonePe</a>
+      <a class="pay-btn btn-paytm" id="btnPaytm" href="#">Pay with Paytm</a>
+      <a class="pay-btn btn-generic" id="btnGeneric" href="#">Pay with Any Other UPI App</a>
+    </div>
+
+    <div class="vpa-note" id="vpaText"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const pa = (params.get("pa") || "paytmqr2810050501011b7larobacy9@paytm").trim();
+    const pn = (params.get("pn") || "Satyanarayan Bani Mill").trim();
+    const tn = (params.get("tn") || "").trim();
+
+    const rawAm = parseFloat((params.get("am") || "").trim());
+    const am = (!isNaN(rawAm) && rawAm > 0) ? rawAm.toFixed(2) : "";
+
+    document.title = "Pay " + pn;
+    document.getElementById("shopName").textContent = pn;
+    document.getElementById("billText").textContent = tn || "General Payment";
+    document.getElementById("amountText").textContent = am ? ("₹" + rawAm) : "Enter on App";
+    document.getElementById("vpaText").textContent = "UPI ID: " + pa;
+
+    const queryParts = [
+      "pa=" + encodeURIComponent(pa),
+      "pn=" + encodeURIComponent(pn),
+      "cu=INR"
+    ];
+    if (am) queryParts.push("am=" + encodeURIComponent(am));
+    if (tn) queryParts.push("tn=" + encodeURIComponent(tn));
+
+    const query = queryParts.join("&");
+    const genericUpi = "upi://pay?" + query;
+
+    document.getElementById("qrImg").src =
+      "https://quickchart.io/qr?size=260&text=" + encodeURIComponent(genericUpi);
+
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    if (isAndroid) {
+      document.getElementById("btnGpay").href =
+        "intent://upi/pay?" + query + "#Intent;scheme=tez;package=com.google.android.apps.nbu.paisa.user;end";
+      document.getElementById("btnPhonepe").href =
+        "intent://pay?" + query + "#Intent;scheme=phonepe;package=com.phonepe.app;end";
+      document.getElementById("btnPaytm").href =
+        "intent://pay?" + query + "#Intent;scheme=paytmmp;package=net.one97.paytm;end";
+      document.getElementById("btnGeneric").href = genericUpi;
+    } else {
+      // iOS / non-Android schemes
+      document.getElementById("btnGpay").href = "tez://upi/pay?" + query;
+      document.getElementById("btnPhonepe").href = "phonepe://pay?" + query;
+      document.getElementById("btnPaytm").href = "paytmmp://pay?" + query;
+      document.getElementById("btnGeneric").href = genericUpi;
+    }
+  </script>
+</body>
+</html>

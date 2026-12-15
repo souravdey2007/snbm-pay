@@ -137,7 +137,8 @@
     const genericUpi = "upi://pay?" + query;
 
     document.getElementById("qrImg").src =
-      "https://quickchart.io/qr?size=260&text=" + encodeURIComponent(genericUpi);
+      "https://quickchart.io/qr?size=2600&margin=2&format=png&ecLevel=H&centerImageUrl=https://drive.usercontent.google.com/download?id=1M-jrzs6XiJa4jzZPzTXGAuhG_tseNL0L&export=download&centerImageSizeRatio=0.3&text=" + encodeURIComponent(genericUpi);
+    //"https://quickchart.io/qr?size=260&text=" + encodeURIComponent(genericUpi);
 
     const isAndroid = /Android/i.test(navigator.userAgent);
 

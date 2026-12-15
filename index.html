@@ -136,8 +136,13 @@
     const query = queryParts.join("&");
     const genericUpi = "upi://pay?" + query;
 
-   document.getElementById("qrImg").src =
-      "https://quickchart.io/qr?size=260&text=" + encodeURIComponent(genericUpi);
+   const logoUrl = "https://lh3.googleusercontent.com/d/1M-jrzs6XiJa4jzZPzTXGAuhG_tseNL0L";
+
+    document.getElementById("qrImg").src =
+      "https://quickchart.io/qr?size=350&margin=2&format=png&ecLevel=H" +
+      "&centerImageUrl=" + encodeURIComponent(logoUrl) +
+      "&centerImageSizeRatio=0.25" +
+      "&text=" + encodeURIComponent(genericUpi);
 
     const isAndroid = /Android/i.test(navigator.userAgent);
 

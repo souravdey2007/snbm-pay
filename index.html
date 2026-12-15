@@ -122,7 +122,7 @@
     document.title = "Pay " + pn;
     document.getElementById("shopName").textContent = pn;
     document.getElementById("billText").textContent = tn || "General Payment";
-    document.getElementById("amountText").textContent = am ? ("₹" + rawAm) : "Enter on App";
+    document.getElementById("amountText").textContent = am ? ("₹" + am) : "Enter on App";
     document.getElementById("vpaText").textContent = "UPI ID: " + pa;
 
     const queryParts = [
